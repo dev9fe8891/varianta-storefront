@@ -1,5 +1,39 @@
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import MainLayout from "./layouts/MainLayout";
+import {
+  AboutPage,
+  CartPage,
+  CheckoutPage,
+  ErrorPage,
+  HomePage,
+  LoginPage,
+  OrdersPage,
+  ProductsPage,
+  RegisterPage,
+  SingleProductPage,
+} from "./pages";
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <MainLayout />,
+    errorElement: <ErrorPage />,
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: "about", element: <AboutPage /> },
+      { path: "products", element: <ProductsPage /> },
+      { path: "products/:id", element: <SingleProductPage /> },
+      { path: "cart", element: <CartPage /> },
+      { path: "checkout", element: <CheckoutPage /> },
+      { path: "orders", element: <OrdersPage /> },
+    ],
+  },
+  { path: "/login", element: <LoginPage />, errorElement: <ErrorPage /> },
+  { path: "/register", element: <RegisterPage />, errorElement: <ErrorPage /> },
+]);
+
 function App() {
-  return <>Varianta Storefront</>;
+  return <RouterProvider router={router} />;
 }
 
 export default App;
