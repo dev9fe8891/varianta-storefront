@@ -1,11 +1,10 @@
 import { Outlet } from "react-router-dom";
+import { Header } from "../components";
 
 function MainLayout() {
   return (
     <>
-      <header>
-        <h1>Varianta Storefront</h1>
-      </header>
+      <Header />
       <Outlet />
       <footer>
         <p>&copy; 2026 Varianta Storefront. All rights reserved.</p>
