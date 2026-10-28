@@ -1,12 +1,12 @@
 import { useNavigation } from "react-router-dom";
 
-function SubmitBtn({ text }) {
+function SubmitBtn({ label = "Submit" }) {
   const navigation = useNavigation();
   const isSubmitting = navigation.state === "submitting";
 
   return (
     <button type="submit" disabled={isSubmitting}>
-      {isSubmitting ? "sending..." : text || "submit"}
+      {isSubmitting ? "Sending..." : label}
     </button>
   );
 }

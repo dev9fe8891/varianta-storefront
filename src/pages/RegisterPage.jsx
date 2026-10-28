@@ -13,7 +13,7 @@ function RegisterPage() {
         type="password"
         name="password"
       />
-      <SubmitBtn text="register" />
+      <SubmitBtn label="register" />
       <div>
         Already a member? <Link to="/login">login</Link>
       </div>

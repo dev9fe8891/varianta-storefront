@@ -12,7 +12,7 @@ function LoginPage() {
         type="password"
         name="password"
       />
-      <SubmitBtn text="login" />
+      <SubmitBtn label="login" />
       <button type="button">guest user</button>
       <div>
         Not a member yet? <Link to="/register">register</Link>
