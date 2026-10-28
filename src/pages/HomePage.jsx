@@ -1,5 +1,11 @@
+import { Hero } from "../components";
+
 function HomePage() {
-  return <div>HomePage</div>;
+  return (
+    <>
+      <Hero />
+    </>
+  );
 }
 
 export default HomePage;
