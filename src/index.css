@@ -1,1 +1,45 @@
 @import "tailwindcss";
+
+:root[data-theme="Darya"] {
+  --color-bg: #a8dadc;
+}
+
+:root[data-theme="Zeytoon"] {
+  --color-bg: #606c38;
+}
+
+:root[data-theme="Sorkh"] {
+  --color-bg: #c1121f;
+}
+
+:root[data-theme="Aseman"] {
+  --color-bg: #669bbc;
+}
+
+:root[data-theme="Shab"] {
+  --color-bg: #1d3557;
+}
+
+:root[data-theme="Gandom"] {
+  --color-bg: #dda15e;
+}
+
+:root[data-theme="Golabi"] {
+  --color-bg: #ffafcc;
+}
+
+:root[data-theme="Yas"] {
+  --color-bg: #b7b7a4;
+}
+
+:root[data-theme="Narenji"] {
+  --color-bg: #f77f00;
+}
+
+:root[data-theme="Laleh"] {
+  --color-bg: #9d4edd;
+}
+
+body {
+  background-color: var(--color-bg);
+}
