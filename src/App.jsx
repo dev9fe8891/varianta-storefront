@@ -12,6 +12,7 @@ import {
   RegisterPage,
   SingleProductPage,
 } from "./pages";
+import { ErrorElement } from "./components";
 
 const router = createBrowserRouter([
   {
@@ -19,7 +20,7 @@ const router = createBrowserRouter([
     element: <MainLayout />,
     errorElement: <ErrorPage />,
     children: [
-      { index: true, element: <HomePage /> },
+      { index: true, element: <HomePage />, errorElement: <ErrorElement /> },
       { path: "about", element: <AboutPage /> },
       { path: "products", element: <ProductsPage /> },
       { path: "products/:id", element: <SingleProductPage /> },
