@@ -48,7 +48,7 @@ function Navbar() {
         </ul>
       )}
       <NavLink to="/" className="hidden lg:block">
-        C
+        V
       </NavLink>
       <ul className="hidden lg:block">
         <NavLinks />
