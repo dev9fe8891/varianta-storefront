@@ -16,6 +16,7 @@ import {
 import { ErrorElement } from "./components";
 
 import { loader as HomePageLoader } from "./pages/HomePage";
+import { loader as SingleProductPageLoader } from "./pages/SingleProductPage";
 
 const router = createBrowserRouter([
   {
@@ -31,7 +32,11 @@ const router = createBrowserRouter([
       },
       { path: "about", element: <AboutPage /> },
       { path: "products", element: <ProductsPage /> },
-      { path: "products/:id", element: <SingleProductPage /> },
+      {
+        path: "products/:id",
+        element: <SingleProductPage />,
+        loader: SingleProductPageLoader,
+      },
       { path: "cart", element: <CartPage /> },
       { path: "checkout", element: <CheckoutPage /> },
       { path: "orders", element: <OrdersPage /> },
