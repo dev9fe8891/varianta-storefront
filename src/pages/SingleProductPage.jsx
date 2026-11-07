@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import api from "../lib/axios";
 
 export const loader = async ({ params }) => {
@@ -34,7 +35,12 @@ export const loader = async ({ params }) => {
 };
 
 function SingleProductPage() {
-  return <div>SingleProductPage</div>;
+  return (
+    <>
+      <Link to="/">Home</Link>
+      <Link to="/products">Products</Link>
+    </>
+  );
 }
 
 export default SingleProductPage;
