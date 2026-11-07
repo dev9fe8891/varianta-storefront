@@ -1,5 +1,6 @@
 import { useLoaderData } from "react-router-dom";
 import { Link } from "react-router-dom";
+import { formatPrice } from "../utils";
 
 function ProductsGrid() {
   const { products } = useLoaderData();
@@ -11,7 +12,7 @@ function ProductsGrid() {
           <Link key={id} to={`/products/${id}`}>
             <img src={image} alt={title} />
             <div>{title}</div>
-            <div>${basePrice}</div>
+            <div>{formatPrice(basePrice)}</div>
           </Link>
         );
       })}
