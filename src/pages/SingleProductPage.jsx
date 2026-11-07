@@ -1,5 +1,6 @@
-import { Link } from "react-router-dom";
+import { Link, useLoaderData } from "react-router-dom";
 import api from "../lib/axios";
+import { formatPrice } from "../utils";
 
 export const loader = async ({ params }) => {
   const productId = params.id;
@@ -35,10 +36,16 @@ export const loader = async ({ params }) => {
 };
 
 function SingleProductPage() {
+  const { product, productOptions } = useLoaderData();
+  const { image, title, description, basePrice } = product;
   return (
     <>
       <Link to="/">Home</Link>
       <Link to="/products">Products</Link>
+      <img src={image} alt={title} />
+      <div>{title}</div>
+      <div>{description}</div>
+      <div>{formatPrice(basePrice)}</div>
     </>
   );
 }
