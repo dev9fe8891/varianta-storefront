@@ -1,6 +1,6 @@
 import { Link, useLoaderData } from "react-router-dom";
 import api from "../lib/axios";
-import { findVariant, formatPrice } from "../utils";
+import { findVariant, formatPrice, generateQuantityOptions } from "../utils";
 import { useEffect, useState } from "react";
 import ProductOptions from "../components/ProductOptions";
 
@@ -45,6 +45,7 @@ function SingleProductPage() {
   const { image, title, description } = product;
 
   const [selectedOptions, setSelectedOptions] = useState({});
+  const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
     setSelectedOptions(
@@ -59,13 +60,21 @@ function SingleProductPage() {
 
   const selectedVariant = findVariant(variants, selectedOptions);
 
+  const maxQuantity = selectedVariant ? Math.min(selectedVariant.stock, 10) : 0;
+
+  useEffect(() => {
+    setQuantity((prev) => (maxQuantity > 0 ? Math.min(prev, maxQuantity) : 1));
+  }, [maxQuantity]);
+
   return (
     <>
       <Link to="/">Home</Link>
       <Link to="/products">Products</Link>
+
       <img src={image} alt={title} />
       <div>{title}</div>
       <div>{description}</div>
+
       {productOptions.length > 0 && (
         <ProductOptions
           productOptions={productOptions}
@@ -73,16 +82,33 @@ function SingleProductPage() {
           setSelectedOptions={setSelectedOptions}
         />
       )}
+
       {selectedVariant && (
         <>
           <div>{formatPrice(selectedVariant.price)}</div>
+
           <div>
             {selectedVariant.stock > 0
               ? `${selectedVariant.stock} items in stock`
               : "Out of stock"}
           </div>
+
+          {maxQuantity > 0 && (
+            <>
+              <label htmlFor="quantity">Quantity</label>
+
+              <select
+                id="quantity"
+                value={quantity}
+                onChange={(e) => setQuantity(Number(e.target.value))}
+              >
+                {generateQuantityOptions(maxQuantity)}
+              </select>
+            </>
+          )}
         </>
       )}
+
       <button
         disabled={!selectedVariant || selectedVariant.stock === 0}
         onClick={() => console.log("Add to Cart")}

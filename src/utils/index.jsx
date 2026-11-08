@@ -17,3 +17,15 @@ export const findVariant = (variants, selectedOptions) => {
     );
   });
 };
+
+export const generateQuantityOptions = (maxQuantity) => {
+  return Array.from({ length: maxQuantity }, (_, index) => {
+    const quantity = index + 1;
+
+    return (
+      <option key={quantity} value={quantity}>
+        {quantity}
+      </option>
+    );
+  });
+};
