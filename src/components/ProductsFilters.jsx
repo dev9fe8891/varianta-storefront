@@ -1,6 +1,7 @@
 import FormInput from "./FormInput";
 import { Form, Link, useLoaderData } from "react-router-dom";
 import FormSelect from "./FormSelect";
+import PriceRange from "./PriceRange";
 
 function ProductsFilters() {
   const { categories } = useLoaderData();
@@ -19,6 +20,7 @@ function ProductsFilters() {
         name="categoryId"
         options={[{ id: "", name: "All Categories" }, ...categories]}
       />
+      <PriceRange id="price" label="select price" name="maxPrice" />
       <button type="submit">search</button>
       <Link to="/products">reset</Link>
     </Form>
