@@ -1,7 +1,9 @@
 import FormInput from "./FormInput";
-import { Form, Link } from "react-router-dom";
+import { Form, Link, useLoaderData } from "react-router-dom";
 
 function ProductsFilters() {
+  const { categories } = useLoaderData();
+
   return (
     <Form>
       <FormInput
