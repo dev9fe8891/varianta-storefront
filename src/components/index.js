@@ -7,3 +7,4 @@ export { default as ErrorElement } from "./ErrorElement";
 export { default as LatestProducts } from "./LatestProducts";
 export { default as SectionTitle } from "./SectionTitle";
 export { default as ProductsContainer } from "./ProductsContainer";
+export { default as PageLoader } from "./PageLoader";
