@@ -1,4 +1,5 @@
 import { ProductsContainer } from "../components";
+import ProductsFilters from "../components/ProductsFilters";
 import api from "../lib/axios";
 
 export const loader = async () => {
@@ -12,7 +13,12 @@ export const loader = async () => {
 };
 
 function ProductsPage() {
-  return <ProductsContainer />;
+  return (
+    <>
+      <ProductsFilters />
+      <ProductsContainer />
+    </>
+  );
 }
 
 export default ProductsPage;
