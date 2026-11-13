@@ -2,17 +2,19 @@ import { ProductsContainer } from "../components";
 import ProductsFilters from "../components/ProductsFilters";
 import api from "../lib/axios";
 
-export const loader = async () => {
+export const loader = async ({ request }) => {
+  const params = Object.fromEntries(new URL(request.url).searchParams);
+
   const [productsResponse, categoriesResponse] = await Promise.all([
-    api.get("/products"),
+    api.get("/products", { params }),
     api.get("/categories"),
   ]);
-  console.log(productsResponse, categoriesResponse);
 
   return {
     products: productsResponse.data.data,
     categories: categoriesResponse.data,
     pagination: productsResponse.data.pagination,
+    params,
   };
 };
 

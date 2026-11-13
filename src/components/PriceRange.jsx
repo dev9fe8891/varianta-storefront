@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { formatPrice } from "../utils";
 
-function PriceRange({ id, label, name }) {
+function PriceRange({ id, label, name, price }) {
   const maxPrice = 100000;
   const step = 1000;
 
-  const [selectedMaxPrice, setSelectedMaxPrice] = useState(maxPrice);
+  const [selectedMaxPrice, setSelectedMaxPrice] = useState(price ?? maxPrice);
 
   return (
     <>
