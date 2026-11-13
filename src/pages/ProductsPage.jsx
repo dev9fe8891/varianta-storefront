@@ -1,4 +1,5 @@
 import { ProductsContainer } from "../components";
+import Pagination from "../components/Pagination";
 import ProductsFilters from "../components/ProductsFilters";
 import api from "../lib/axios";
 
@@ -23,6 +24,7 @@ function ProductsPage() {
     <>
       <ProductsFilters />
       <ProductsContainer />
+      <Pagination />
     </>
   );
 }
