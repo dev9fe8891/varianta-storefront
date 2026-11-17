@@ -3,6 +3,8 @@ import { BsCart3 } from "react-icons/bs";
 import { FaBarsStaggered } from "react-icons/fa6";
 import { NavLink } from "react-router-dom";
 import NavLinks from "./NavLinks";
+import { useSelector } from "react-redux";
+import { selectTotalItems } from "../features/cart/cartSelectors";
 
 const themes = [
   { name: "Darya", color: "#A8DADC" },
@@ -34,6 +36,8 @@ function Navbar() {
     localStorage.setItem("theme", currentTheme.name);
   }, [currentTheme.name]);
 
+  const totalItems = useSelector(selectTotalItems);
+
   return (
     <>
       <button
@@ -61,7 +65,7 @@ function Navbar() {
         }
       ></button>
       <NavLink to="/cart">
-        <div>5</div>
+        <div>{totalItems}</div>
         <BsCart3 />
       </NavLink>
     </>
