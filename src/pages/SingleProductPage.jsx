@@ -3,6 +3,9 @@ import api from "../lib/axios";
 import { findVariant, formatPrice, generateQuantityOptions } from "../utils";
 import { useEffect, useState } from "react";
 import ProductOptions from "../components/ProductOptions";
+import { addItem } from "../features/cart/cartSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { selectCartItemByVariantId } from "../features/cart/cartSelectors";
 
 export const loader = async ({ params }) => {
   const productId = params.id;
@@ -60,11 +63,54 @@ function SingleProductPage() {
 
   const selectedVariant = findVariant(variants, selectedOptions);
 
-  const maxQuantity = selectedVariant ? Math.min(selectedVariant.stock, 10) : 0;
+  const existingCartItem = useSelector((state) =>
+    selectCartItemByVariantId(state, selectedVariant?.id),
+  );
+
+  const remainingStock = selectedVariant
+    ? Math.max(0, selectedVariant.stock - (existingCartItem?.quantity ?? 0))
+    : 0;
+
+  const maxQuantity = Math.min(remainingStock, 10);
 
   useEffect(() => {
     setQuantity((prev) => (maxQuantity > 0 ? Math.min(prev, maxQuantity) : 1));
   }, [maxQuantity]);
+
+  const dispatch = useDispatch();
+
+  const selectedOptionsData = Object.entries(selectedOptions).map(
+    ([optionId, valueId]) => {
+      const option = productOptions.find((option) => option.id === optionId);
+
+      const value = option.values.find((value) => value.id === valueId);
+
+      return {
+        optionId,
+        optionName: option.name,
+        valueId,
+        valueName: value.name,
+      };
+    },
+  );
+
+  const cartItem = selectedVariant
+    ? {
+        productId: product.id,
+        variantId: selectedVariant.id,
+        title: product.title,
+        image: product.image,
+        price: selectedVariant.price,
+        quantity,
+        options: selectedOptionsData,
+      }
+    : null;
+
+  const handleAddToCart = () => {
+    if (!cartItem) return;
+
+    dispatch(addItem(cartItem));
+  };
 
   return (
     <>
@@ -88,8 +134,8 @@ function SingleProductPage() {
           <div>{formatPrice(selectedVariant.price)}</div>
 
           <div>
-            {selectedVariant.stock > 0
-              ? `${selectedVariant.stock} items in stock`
+            {remainingStock > 0
+              ? `${remainingStock} items available`
               : "Out of stock"}
           </div>
 
@@ -110,8 +156,8 @@ function SingleProductPage() {
       )}
 
       <button
-        disabled={!selectedVariant || selectedVariant.stock === 0}
-        onClick={() => console.log("Add to Cart")}
+        disabled={!selectedVariant || maxQuantity === 0}
+        onClick={handleAddToCart}
       >
         Add to Cart
       </button>

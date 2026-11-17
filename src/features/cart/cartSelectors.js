@@ -15,3 +15,6 @@ export const selectTax = (state) => selectSubtotal(state) * 0.1;
 
 export const selectTotal = (state) =>
   selectSubtotal(state) + selectShippingCost(state) + selectTax(state);
+
+export const selectCartItemByVariantId = (state, variantId) =>
+  state.cart.items.find((item) => item.variantId === variantId);
