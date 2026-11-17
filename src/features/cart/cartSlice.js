@@ -28,9 +28,22 @@ const cartSlice = createSlice({
         state.items.push(action.payload);
       }
     },
-    updateItem: (state, action) => {},
-    removeItem: (state, action) => {},
-    clearCart: (state) => {},
+    updateItem: (state, action) => {
+      const { variantId, quantity } = action.payload;
+      const item = state.items.find((item) => item.variantId !== variantId);
+      if (item) {
+        item.quantity = quantity;
+      }
+    },
+    removeItem: (state, action) => {
+      state.items = state.items.filter(
+        (item) => item.variantId === action.payload.variantId,
+      );
+    },
+    clearCart: () => ({
+      ...initialState,
+      items: [],
+    }),
   },
 });
 
