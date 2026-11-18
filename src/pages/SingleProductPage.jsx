@@ -67,15 +67,15 @@ function SingleProductPage() {
     selectCartItemByVariantId(state, selectedVariant?.id),
   );
 
-  const remainingStock = selectedVariant
+  const availableQuantity = selectedVariant
     ? Math.max(0, selectedVariant.stock - (existingCartItem?.quantity ?? 0))
     : 0;
 
-  const maxQuantity = Math.min(remainingStock, 10);
-
   useEffect(() => {
-    setQuantity((prev) => (maxQuantity > 0 ? Math.min(prev, maxQuantity) : 1));
-  }, [maxQuantity]);
+    setQuantity((prev) =>
+      availableQuantity > 0 ? Math.min(prev, availableQuantity) : 1,
+    );
+  }, [availableQuantity]);
 
   const dispatch = useDispatch();
 
@@ -134,12 +134,12 @@ function SingleProductPage() {
           <div>{formatPrice(selectedVariant.price)}</div>
 
           <div>
-            {remainingStock > 0
-              ? `${remainingStock} items available`
+            {availableQuantity > 0
+              ? `${availableQuantity} items available`
               : "Out of stock"}
           </div>
 
-          {maxQuantity > 0 && (
+          {availableQuantity > 0 && (
             <>
               <label htmlFor="quantity">Quantity</label>
 
@@ -148,7 +148,7 @@ function SingleProductPage() {
                 value={quantity}
                 onChange={(e) => setQuantity(Number(e.target.value))}
               >
-                {generateQuantityOptions(maxQuantity)}
+                {generateQuantityOptions(availableQuantity)}
               </select>
             </>
           )}
@@ -156,7 +156,7 @@ function SingleProductPage() {
       )}
 
       <button
-        disabled={!selectedVariant || maxQuantity === 0}
+        disabled={!selectedVariant || availableQuantity === 0}
         onClick={handleAddToCart}
       >
         Add to Cart

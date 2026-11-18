@@ -18,8 +18,8 @@ export const findVariant = (variants, selectedOptions) => {
   });
 };
 
-export const generateQuantityOptions = (maxQuantity) => {
-  return Array.from({ length: maxQuantity }, (_, index) => {
+export const generateQuantityOptions = (availableQuantity) => {
+  return Array.from({ length: availableQuantity }, (_, index) => {
     const quantity = index + 1;
 
     return (
