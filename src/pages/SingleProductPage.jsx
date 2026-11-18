@@ -2,7 +2,7 @@ import { Link, useLoaderData } from "react-router-dom";
 import api from "../lib/axios";
 import { findVariant, formatPrice, generateQuantityOptions } from "../utils";
 import { useEffect, useState } from "react";
-import ProductOptions from "../components/ProductOptions";
+import { ProductOptions } from "../components";
 import { addItem } from "../features/cart/cartSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { selectCartItemByVariantId } from "../features/cart/cartSelectors";

@@ -29,10 +29,18 @@ const cartSlice = createSlice({
       }
     },
     updateItem: (state, action) => {
-      const { variantId, quantity } = action.payload;
+      const { variantId, quantity, price } = action.payload;
+
       const item = state.items.find((item) => item.variantId === variantId);
-      if (item) {
+
+      if (!item) return;
+
+      if (quantity !== undefined) {
         item.quantity = quantity;
+      }
+
+      if (price !== undefined) {
+        item.price = price;
       }
     },
     removeItem: (state, action) => {

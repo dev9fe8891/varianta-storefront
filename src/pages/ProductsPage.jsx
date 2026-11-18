@@ -1,6 +1,4 @@
-import { ProductsContainer } from "../components";
-import Pagination from "../components/Pagination";
-import ProductsFilters from "../components/ProductsFilters";
+import { ProductsContainer, Pagination, ProductsFilters } from "../components";
 import api from "../lib/axios";
 
 export const loader = async ({ request }) => {
