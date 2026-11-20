@@ -35,13 +35,13 @@ export const loader = async () => {
 };
 
 function CartPage() {
-  const totalItems = useSelector(selectTotalItems);
-  const cartItems = useSelector(selectCartItems);
+  const [cartChanges, setCartChanges] = useState({});
 
-  const dispatch = useDispatch();
   const { cartVariants } = useLoaderData();
 
-  const [cartChanges, setCartChanges] = useState({});
+  const dispatch = useDispatch();
+  const totalItems = useSelector(selectTotalItems);
+  const cartItems = useSelector(selectCartItems);
 
   useEffect(() => {
     const changes = {};

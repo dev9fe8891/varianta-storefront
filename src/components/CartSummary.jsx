@@ -11,7 +11,7 @@ import {
 import { formatPrice } from "../utils";
 
 function CartSummary() {
-  const user = null; // Temporary
+  const user = useSelector((state) => state.user.currentUser);
 
   const subtotal = useSelector(selectSubtotal);
   const shippingCost = useSelector(selectShippingCost);

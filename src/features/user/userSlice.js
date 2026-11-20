@@ -10,7 +10,7 @@ const getSavedTheme = () => {
 };
 
 const initialState = {
-  user: { name: "arash", email: "arash@gmail.com" },
+  currentUser: { name: "arash", email: "arash@gmail.com" },
   theme: getSavedTheme(),
 };
 
@@ -19,7 +19,9 @@ const userSlice = createSlice({
   initialState,
   reducers: {
     loginUser: (state, action) => {},
-    logoutUser: (state) => {},
+    logoutUser: (state) => {
+      state.currentUser = null;
+    },
     goToNextTheme: (state) => {
       const currentThemeIndex = themes.findIndex((t) => t.name === state.theme);
       const nextThemeIndex = (currentThemeIndex + 1) % themes.length;
