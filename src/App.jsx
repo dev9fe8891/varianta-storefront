@@ -21,6 +21,7 @@ import { loader as ProductsPageLoader } from "./pages/ProductsPage";
 import { loader as CartPageLoader } from "./pages/CartPage";
 
 import { action as RegisterPageAction } from "./pages/RegisterPage";
+import { action as LoginPageAction } from "./pages/LoginPage";
 
 import api from "./lib/axios";
 import { store } from "./store";
@@ -80,7 +81,12 @@ const router = createBrowserRouter([
       { path: "orders", element: <OrdersPage /> },
     ],
   },
-  { path: "/login", element: <LoginPage />, errorElement: <ErrorPage /> },
+  {
+    path: "/login",
+    element: <LoginPage />,
+    errorElement: <ErrorPage />,
+    action: LoginPageAction,
+  },
   {
     path: "/register",
     element: <RegisterPage />,
