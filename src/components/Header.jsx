@@ -2,17 +2,28 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { logoutUser } from "../features/user/userSlice";
 import { clearCart } from "../features/cart/cartSlice";
+import api from "../lib/axios";
+import { toast } from "react-toastify";
 
 function Header() {
   const navigate = useNavigate();
-
   const dispatch = useDispatch();
+
   const user = useSelector((state) => state.user.currentUser);
 
-  const handleLogout = () => {
-    dispatch(logoutUser());
-    dispatch(clearCart());
-    navigate("/");
+  const handleLogout = async () => {
+    try {
+      await api.post("/auth/logout");
+
+      dispatch(logoutUser());
+      dispatch(clearCart());
+
+      toast.success("You have been logged out successfully.");
+
+      navigate("/");
+    } catch (error) {
+      toast.error("Logout failed. Please try again.");
+    }
   };
 
   return user ? (

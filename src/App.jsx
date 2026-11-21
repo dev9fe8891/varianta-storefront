@@ -20,10 +20,42 @@ import { loader as SingleProductPageLoader } from "./pages/SingleProductPage";
 import { loader as ProductsPageLoader } from "./pages/ProductsPage";
 import { loader as CartPageLoader } from "./pages/CartPage";
 
+import { action as RegisterPageAction } from "./pages/RegisterPage";
+
+import api from "./lib/axios";
+import { store } from "./store";
+import {
+  loginUser,
+  logoutUser,
+  setAuthLoading,
+} from "./features/user/userSlice";
+
+export const authLoader = async () => {
+  const { authStatus } = store.getState().user;
+
+  if (authStatus !== "idle") return null;
+
+  store.dispatch(setAuthLoading());
+
+  try {
+    const response = await api.get("/auth/me");
+    store.dispatch(loginUser(response.data));
+  } catch (error) {
+    if (error.response?.status === 401) {
+      store.dispatch(logoutUser());
+    } else {
+      store.dispatch(setAuthError());
+    }
+  }
+
+  return null;
+};
+
 const router = createBrowserRouter([
   {
     path: "/",
     element: <MainLayout />,
+    loader: authLoader,
     errorElement: <ErrorPage />,
     children: [
       {
@@ -49,7 +81,12 @@ const router = createBrowserRouter([
     ],
   },
   { path: "/login", element: <LoginPage />, errorElement: <ErrorPage /> },
-  { path: "/register", element: <RegisterPage />, errorElement: <ErrorPage /> },
+  {
+    path: "/register",
+    element: <RegisterPage />,
+    errorElement: <ErrorPage />,
+    action: RegisterPageAction,
+  },
 ]);
 
 function App() {
