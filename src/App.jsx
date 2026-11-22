@@ -25,6 +25,8 @@ import { action as LoginPageAction } from "./pages/LoginPage";
 import { useDispatch } from "react-redux";
 import { checkAuth } from "./features/user/userSlice";
 import { useEffect } from "react";
+import ProtectedLayout from "./layouts/ProtectedLayout";
+import GuestLayout from "./layouts/GuestLayout";
 
 const router = createBrowserRouter([
   {
@@ -50,21 +52,30 @@ const router = createBrowserRouter([
         loader: SingleProductPageLoader,
       },
       { path: "cart", element: <CartPage />, loader: CartPageLoader },
-      { path: "checkout", element: <CheckoutPage /> },
-      { path: "orders", element: <OrdersPage /> },
+      {
+        element: <ProtectedLayout />,
+        children: [
+          { path: "checkout", element: <CheckoutPage /> },
+          { path: "orders", element: <OrdersPage /> },
+        ],
+      },
     ],
   },
   {
-    path: "/login",
-    element: <LoginPage />,
+    element: <GuestLayout />,
     errorElement: <ErrorPage />,
-    action: LoginPageAction,
-  },
-  {
-    path: "/register",
-    element: <RegisterPage />,
-    errorElement: <ErrorPage />,
-    action: RegisterPageAction,
+    children: [
+      {
+        path: "/login",
+        element: <LoginPage />,
+        action: LoginPageAction,
+      },
+      {
+        path: "/register",
+        element: <RegisterPage />,
+        action: RegisterPageAction,
+      },
+    ],
   },
 ]);
 
