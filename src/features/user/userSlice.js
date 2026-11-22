@@ -1,5 +1,18 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { themes } from "../../utils/themes";
+import api from "../../lib/axios";
+
+export const checkAuth = createAsyncThunk(
+  "user/checkAuth",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await api.get("/auth/me");
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.status);
+    }
+  },
+);
 
 const getSavedTheme = () => {
   const savedTheme = localStorage.getItem("theme");
@@ -19,14 +32,6 @@ const userSlice = createSlice({
   name: "user",
   initialState,
   reducers: {
-    setAuthLoading: (state) => {
-      state.authStatus = "loading";
-    },
-
-    setAuthError: (state) => {
-      state.authStatus = "error";
-    },
-
     loginUser: (state, action) => {
       state.currentUser = action.payload;
       state.authStatus = "authenticated";
@@ -45,14 +50,27 @@ const userSlice = createSlice({
       state.theme = themes[nextThemeIndex].name;
     },
   },
+  extraReducers: (builder) => {
+    builder
+      .addCase(checkAuth.pending, (state) => {
+        state.authStatus = "loading";
+      })
+      .addCase(checkAuth.fulfilled, (state, action) => {
+        state.currentUser = action.payload;
+        state.authStatus = "authenticated";
+      })
+      .addCase(checkAuth.rejected, (state, action) => {
+        state.currentUser = null;
+
+        if (action.payload === 401) {
+          state.authStatus = "unauthenticated";
+        } else {
+          state.authStatus = "error";
+        }
+      });
+  },
 });
 
-export const {
-  setAuthLoading,
-  setAuthError,
-  loginUser,
-  logoutUser,
-  goToNextTheme,
-} = userSlice.actions;
+export const { loginUser, logoutUser, goToNextTheme } = userSlice.actions;
 
 export default userSlice.reducer;
