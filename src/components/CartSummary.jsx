@@ -11,7 +11,7 @@ import {
 import { formatPrice } from "../utils";
 
 function CartSummary() {
-  const user = useSelector((state) => state.user.currentUser);
+  const authStatus = useSelector((state) => state.user.authStatus);
 
   const subtotal = useSelector(selectSubtotal);
   const shippingCost = useSelector(selectShippingCost);
@@ -30,7 +30,7 @@ function CartSummary() {
 
       <div>Total: {formatPrice(total)}</div>
 
-      {user ? (
+      {authStatus === "loading" ? null : authStatus === "authenticated" ? (
         <Link to="/checkout">Proceed to checkout</Link>
       ) : (
         <Link to="/login">Please login</Link>

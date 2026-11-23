@@ -5,7 +5,7 @@ import { PageLoader } from "../components";
 function ProtectedLayout() {
   const authStatus = useSelector((state) => state.user.authStatus);
 
-  if (authStatus === "idle" || authStatus === "loading") {
+  if (authStatus === "loading") {
     return <PageLoader />;
   }
 

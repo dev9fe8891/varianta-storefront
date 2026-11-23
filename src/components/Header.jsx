@@ -10,6 +10,7 @@ function Header() {
   const dispatch = useDispatch();
 
   const user = useSelector((state) => state.user.currentUser);
+  const authStatus = useSelector((state) => state.user.authStatus);
 
   const handleLogout = async () => {
     try {
@@ -25,6 +26,10 @@ function Header() {
       toast.error("Logout failed. Please try again.");
     }
   };
+
+  if (authStatus === "loading") {
+    return null;
+  }
 
   return user ? (
     <>

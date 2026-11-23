@@ -24,7 +24,7 @@ const getSavedTheme = () => {
 
 const initialState = {
   currentUser: null,
-  authStatus: "idle",
+  authStatus: "loading",
   theme: getSavedTheme(),
 };
 

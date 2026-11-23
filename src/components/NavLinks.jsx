@@ -11,12 +11,12 @@ const links = [
 ];
 
 function NavLinks() {
-  const user = useSelector((state) => state.user.currentUser);
+  const authStatus = useSelector((state) => state.user.authStatus);
 
   return links.map((link) => {
-    const { id, path, label } = link;
+    const { id, path, label, requiresAuth } = link;
 
-    if (link.requiresAuth && !user) return null;
+    if (requiresAuth && authStatus !== "authenticated") return null;
 
     return (
       <li key={id}>
