@@ -11,7 +11,7 @@ export const selectSubtotal = (state) =>
 
 export const selectShippingCost = (state) => state.cart.shippingCost;
 
-export const selectTax = (state) => selectSubtotal(state) * 0.1;
+export const selectTax = (state) => Math.round(selectSubtotal(state) * 0.1);
 
 export const selectTotal = (state) =>
   selectSubtotal(state) + selectShippingCost(state) + selectTax(state);

@@ -18,7 +18,6 @@ import { ErrorElement } from "./components";
 import { loader as HomePageLoader } from "./pages/HomePage";
 import { loader as SingleProductPageLoader } from "./pages/SingleProductPage";
 import { loader as ProductsPageLoader } from "./pages/ProductsPage";
-
 import { action as RegisterPageAction } from "./pages/RegisterPage";
 import { action as LoginPageAction } from "./pages/LoginPage";
 import { useDispatch } from "react-redux";
@@ -27,6 +26,7 @@ import { useEffect } from "react";
 import ProtectedLayout from "./layouts/ProtectedLayout";
 import GuestLayout from "./layouts/GuestLayout";
 import { cartLoader } from "./loaders/cartLoader";
+import { action as CheckoutPageAction } from "./components/ShippingForm";
 
 const router = createBrowserRouter([
   {
@@ -55,7 +55,12 @@ const router = createBrowserRouter([
       {
         element: <ProtectedLayout />,
         children: [
-          { path: "checkout", element: <CheckoutPage />, loader: cartLoader },
+          {
+            path: "checkout",
+            element: <CheckoutPage />,
+            loader: cartLoader,
+            action: CheckoutPageAction,
+          },
           { path: "orders", element: <OrdersPage /> },
         ],
       },

@@ -1,4 +1,4 @@
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useLoaderData } from "react-router-dom";
 
 import {
@@ -15,8 +15,6 @@ import {
   CartChangesNotice,
   CheckoutLink,
 } from "../components";
-
-import { useDispatch } from "react-redux";
 
 import useCartValidation from "../hooks/useCartValidation";
 
@@ -46,15 +44,19 @@ function CartPage() {
     dispatch(removeItem({ variantId }));
   };
 
-  const hasOutOfStock = Object.values(cartChanges).some(
-    (changes) => changes.outOfStock,
+  const hasUnavailableItems = Object.values(cartChanges).some(
+    (changes) => changes.outOfStock || changes.unavailable,
+  );
+
+  const variantsById = new Map(
+    cartVariants.map((variant) => [variant.variantId, variant]),
   );
 
   if (!isCartValidated) {
     return <div>Checking cart...</div>;
   }
 
-  if (totalItems === 0 && !hasOutOfStock) {
+  if (totalItems === 0 && !hasUnavailableItems) {
     return <div>Cart is empty</div>;
   }
 
@@ -71,9 +73,7 @@ function CartPage() {
         <>
           <div>
             {cartItems.map((item) => {
-              const variant = cartVariants.find(
-                (variant) => variant.variantId === item.variantId,
-              );
+              const variant = variantsById.get(item.variantId);
 
               return (
                 <CartItem
@@ -87,6 +87,7 @@ function CartPage() {
               );
             })}
           </div>
+
           <CartSummary />
           <CheckoutLink />
         </>

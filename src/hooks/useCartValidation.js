@@ -1,13 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 
 import { removeItem, updateItem } from "../features/cart/cartSlice";
 
 function useCartValidation(cartItems, cartVariants) {
-  const [cartChanges, setCartChanges] = useState({});
-  const [isCartValidated, setIsCartValidated] = useState(false);
+  const [validationResult, setValidationResult] = useState({
+    variants: null,
+    changes: {},
+  });
 
   const dispatch = useDispatch();
+
+  const cartItemsRef = useRef(cartItems);
+  cartItemsRef.current = cartItems;
 
   useEffect(() => {
     const changes = {};
@@ -16,23 +21,28 @@ function useCartValidation(cartItems, cartVariants) {
       cartVariants.map((variant) => [variant.variantId, variant]),
     );
 
-    for (const item of cartItems) {
+    for (const item of cartItemsRef.current) {
       const variant = variantsById.get(item.variantId);
-
-      if (!variant) continue;
 
       const itemChanges = {
         productTitle: item.title,
       };
 
-      // Check stock availability
-      if (variant.stock <= 0) {
-        itemChanges.outOfStock = true;
-
+      // Check variant availability
+      if (!variant || variant.unavailable) {
+        itemChanges.unavailable = true;
         changes[item.variantId] = itemChanges;
 
         dispatch(removeItem({ variantId: item.variantId }));
+        continue;
+      }
 
+      // Check stock availability
+      if (variant.stock <= 0) {
+        itemChanges.outOfStock = true;
+        changes[item.variantId] = itemChanges;
+
+        dispatch(removeItem({ variantId: item.variantId }));
         continue;
       }
 
@@ -69,23 +79,20 @@ function useCartValidation(cartItems, cartVariants) {
       }
     }
 
-    setCartChanges((prev) => {
-      const next = { ...prev };
-
-      for (const [variantId, itemChanges] of Object.entries(changes)) {
-        next[variantId] = {
-          ...next[variantId],
-          ...itemChanges,
-        };
-      }
-
-      return next;
+    setValidationResult({
+      variants: cartVariants,
+      changes,
     });
+  }, [cartVariants, dispatch]);
 
-    setIsCartValidated(true);
-  }, [cartItems, cartVariants, dispatch]);
+  const isCartValidated = validationResult.variants === cartVariants;
 
-  return { cartChanges, isCartValidated };
+  const cartChanges = isCartValidated ? validationResult.changes : {};
+
+  return {
+    cartChanges,
+    isCartValidated,
+  };
 }
 
 export default useCartValidation;

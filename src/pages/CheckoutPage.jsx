@@ -1,5 +1,5 @@
+import { useActionData, useLoaderData, useNavigation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { useLoaderData } from "react-router-dom";
 
 import {
   selectCartItems,
@@ -10,15 +10,16 @@ import {
   CartSummary,
   SectionTitle,
   ShippingForm,
-  SubmitBtn,
+  CartChangesNotice,
 } from "../components";
 
 import useCartValidation from "../hooks/useCartValidation";
 
-import CartChangesNotice from "../components/CartChangesNotice";
-
 function CheckoutPage() {
   const { cartVariants } = useLoaderData();
+
+  const actionData = useActionData();
+  const navigation = useNavigation();
 
   const totalItems = useSelector(selectTotalItems);
   const cartItems = useSelector(selectCartItems);
@@ -28,16 +29,27 @@ function CheckoutPage() {
     cartVariants,
   );
 
-  if (!isCartValidated) {
+  const serverChanges = actionData?.cartChanges ?? {};
+
+  const allCartChanges = {
+    ...cartChanges,
+    ...serverChanges,
+  };
+
+  if (navigation.state === "submitting") {
+    return <div>Placing order...</div>;
+  }
+
+  if (navigation.state === "loading" || !isCartValidated) {
     return <div>Checking cart...</div>;
   }
 
   if (totalItems === 0) {
     return (
       <>
-        <SectionTitle title="Checkout" />
+        <SectionTitle text="Checkout" />
 
-        <CartChangesNotice changes={cartChanges} />
+        <CartChangesNotice changes={allCartChanges} />
 
         <div>Cart is empty</div>
       </>
@@ -46,9 +58,9 @@ function CheckoutPage() {
 
   return (
     <>
-      <SectionTitle title="Place your order" />
+      <SectionTitle text="Place your order" />
 
-      <CartChangesNotice changes={cartChanges} />
+      <CartChangesNotice changes={allCartChanges} />
 
       <ShippingForm />
 

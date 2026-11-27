@@ -2,6 +2,7 @@ function CartChangesNotice({ changes, includeAvailableChanges = true }) {
   const entries = Object.entries(changes).filter(
     ([, itemChanges]) =>
       itemChanges.outOfStock ||
+      itemChanges.unavailable ||
       (includeAvailableChanges &&
         (itemChanges.priceChanged || itemChanges.stockChanged)),
   );
@@ -15,6 +16,13 @@ function CartChangesNotice({ changes, includeAvailableChanges = true }) {
       {entries.map(([variantId, itemChanges]) => (
         <div key={variantId}>
           <div>{itemChanges.productTitle}</div>
+
+          {itemChanges.unavailable && (
+            <div>
+              This product is no longer available and has been removed from your
+              cart.
+            </div>
+          )}
 
           {itemChanges.outOfStock && (
             <div>
