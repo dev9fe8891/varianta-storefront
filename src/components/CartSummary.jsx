@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 
 import {
@@ -11,8 +10,6 @@ import {
 import { formatPrice } from "../utils";
 
 function CartSummary() {
-  const authStatus = useSelector((state) => state.user.authStatus);
-
   const subtotal = useSelector(selectSubtotal);
   const shippingCost = useSelector(selectShippingCost);
   const tax = useSelector(selectTax);
@@ -29,12 +26,6 @@ function CartSummary() {
       <div>Tax (10%): {formatPrice(tax)}</div>
 
       <div>Total: {formatPrice(total)}</div>
-
-      {authStatus === "loading" ? null : authStatus === "authenticated" ? (
-        <Link to="/checkout">Proceed to checkout</Link>
-      ) : (
-        <Link to="/login">Please login</Link>
-      )}
     </>
   );
 }

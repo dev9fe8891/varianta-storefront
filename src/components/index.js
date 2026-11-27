@@ -13,3 +13,6 @@ export { default as PageLoader } from "./PageLoader";
 export { default as ProductOptions } from "./ProductOptions";
 export { default as CartItem } from "./CartItem";
 export { default as CartSummary } from "./CartSummary";
+export { default as CartChangesNotice } from "./CartChangesNotice";
+export { default as ShippingForm } from "./ShippingForm";
+export { default as CheckoutLink } from "./CheckoutLink";

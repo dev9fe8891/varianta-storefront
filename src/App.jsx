@@ -18,7 +18,6 @@ import { ErrorElement } from "./components";
 import { loader as HomePageLoader } from "./pages/HomePage";
 import { loader as SingleProductPageLoader } from "./pages/SingleProductPage";
 import { loader as ProductsPageLoader } from "./pages/ProductsPage";
-import { loader as CartPageLoader } from "./pages/CartPage";
 
 import { action as RegisterPageAction } from "./pages/RegisterPage";
 import { action as LoginPageAction } from "./pages/LoginPage";
@@ -27,6 +26,7 @@ import { checkAuth } from "./features/user/userSlice";
 import { useEffect } from "react";
 import ProtectedLayout from "./layouts/ProtectedLayout";
 import GuestLayout from "./layouts/GuestLayout";
+import { cartLoader } from "./loaders/cartLoader";
 
 const router = createBrowserRouter([
   {
@@ -51,11 +51,11 @@ const router = createBrowserRouter([
         element: <SingleProductPage />,
         loader: SingleProductPageLoader,
       },
-      { path: "cart", element: <CartPage />, loader: CartPageLoader },
+      { path: "cart", element: <CartPage />, loader: cartLoader },
       {
         element: <ProtectedLayout />,
         children: [
-          { path: "checkout", element: <CheckoutPage /> },
+          { path: "checkout", element: <CheckoutPage />, loader: cartLoader },
           { path: "orders", element: <OrdersPage /> },
         ],
       },

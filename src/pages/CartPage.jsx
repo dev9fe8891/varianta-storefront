@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { useLoaderData } from "react-router-dom";
 
 import {
@@ -9,97 +8,30 @@ import {
 
 import { removeItem, updateItem } from "../features/cart/cartSlice";
 
-import { SectionTitle, CartItem, CartSummary } from "../components";
+import {
+  SectionTitle,
+  CartItem,
+  CartSummary,
+  CartChangesNotice,
+  CheckoutLink,
+} from "../components";
 
-import { store } from "../store";
-import api from "../lib/axios";
+import { useDispatch } from "react-redux";
 
-export const loader = async () => {
-  const cartItems = selectCartItems(store.getState());
-
-  const cartVariants = await Promise.all(
-    cartItems.map(async (item) => {
-      const response = await api.get(
-        `products/${item.productId}/variants/${item.variantId}`,
-      );
-
-      const variant = response.data;
-
-      const { id: variantId, price, stock } = variant;
-
-      return { variantId, price, stock };
-    }),
-  );
-
-  return { cartVariants };
-};
+import useCartValidation from "../hooks/useCartValidation";
 
 function CartPage() {
-  const [cartChanges, setCartChanges] = useState({});
-
   const { cartVariants } = useLoaderData();
 
   const dispatch = useDispatch();
+
   const totalItems = useSelector(selectTotalItems);
   const cartItems = useSelector(selectCartItems);
 
-  useEffect(() => {
-    const changes = {};
-
-    for (const item of cartItems) {
-      const variant = cartVariants.find(
-        (variant) => variant.variantId === item.variantId,
-      );
-
-      if (!variant) continue;
-
-      const itemChanges = {};
-      const updates = { variantId: item.variantId };
-
-      if (item.price !== variant.price) {
-        itemChanges.priceChanged = {
-          oldValue: item.price,
-          newValue: variant.price,
-        };
-
-        updates.price = variant.price;
-      }
-
-      if (item.quantity > variant.stock) {
-        if (variant.stock > 0) {
-          itemChanges.stockChanged = {
-            oldValue: item.quantity,
-            newValue: variant.stock,
-          };
-
-          updates.quantity = variant.stock;
-        } else {
-          itemChanges.outOfStock = true;
-        }
-      }
-
-      if (Object.keys(itemChanges).length > 0) {
-        changes[item.variantId] = itemChanges;
-      }
-
-      if (Object.keys(updates).length > 1) {
-        dispatch(updateItem(updates));
-      }
-    }
-
-    setCartChanges((prev) => {
-      const next = { ...prev };
-
-      for (const [variantId, itemChanges] of Object.entries(changes)) {
-        next[variantId] = {
-          ...next[variantId],
-          ...itemChanges,
-        };
-      }
-
-      return next;
-    });
-  }, [cartItems, cartVariants, dispatch]);
+  const { cartChanges, isCartValidated } = useCartValidation(
+    cartItems,
+    cartVariants,
+  );
 
   const handleQuantityChange = (variantId, quantity) => {
     dispatch(
@@ -114,7 +46,15 @@ function CartPage() {
     dispatch(removeItem({ variantId }));
   };
 
-  if (totalItems === 0) {
+  const hasOutOfStock = Object.values(cartChanges).some(
+    (changes) => changes.outOfStock,
+  );
+
+  if (!isCartValidated) {
+    return <div>Checking cart...</div>;
+  }
+
+  if (totalItems === 0 && !hasOutOfStock) {
     return <div>Cart is empty</div>;
   }
 
@@ -122,26 +62,35 @@ function CartPage() {
     <>
       <SectionTitle text="Shopping Cart" />
 
-      <div>
-        {cartItems.map((item) => {
-          const variant = cartVariants.find(
-            (variant) => variant.variantId === item.variantId,
-          );
+      <CartChangesNotice
+        changes={cartChanges}
+        includeAvailableChanges={false}
+      />
 
-          return (
-            <CartItem
-              key={item.variantId}
-              item={item}
-              availableQuantity={variant?.stock ?? 0}
-              changes={cartChanges[item.variantId]}
-              onQuantityChange={handleQuantityChange}
-              onRemove={handleRemoveItem}
-            />
-          );
-        })}
-      </div>
+      {totalItems > 0 && (
+        <>
+          <div>
+            {cartItems.map((item) => {
+              const variant = cartVariants.find(
+                (variant) => variant.variantId === item.variantId,
+              );
 
-      <CartSummary />
+              return (
+                <CartItem
+                  key={item.variantId}
+                  item={item}
+                  availableQuantity={variant?.stock ?? 0}
+                  changes={cartChanges[item.variantId]}
+                  onQuantityChange={handleQuantityChange}
+                  onRemove={handleRemoveItem}
+                />
+              );
+            })}
+          </div>
+          <CartSummary />
+          <CheckoutLink />
+        </>
+      )}
     </>
   );
 }
