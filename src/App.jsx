@@ -27,6 +27,7 @@ import ProtectedLayout from "./layouts/ProtectedLayout";
 import GuestLayout from "./layouts/GuestLayout";
 import { cartLoader } from "./loaders/cartLoader";
 import { action as CheckoutPageAction } from "./components/ShippingForm";
+import { loader as OrdersPageLoader } from "./pages/OrdersPage";
 
 const router = createBrowserRouter([
   {
@@ -61,7 +62,7 @@ const router = createBrowserRouter([
             loader: cartLoader,
             action: CheckoutPageAction,
           },
-          { path: "orders", element: <OrdersPage /> },
+          { path: "orders", element: <OrdersPage />, loader: OrdersPageLoader },
         ],
       },
     ],

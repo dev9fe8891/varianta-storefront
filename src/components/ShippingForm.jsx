@@ -42,15 +42,6 @@ export const action = async ({ request }) => {
 
     return redirect("/orders");
   } catch (error) {
-    console.log("Request payload:", {
-      recipientName,
-      shippingAddress,
-      items,
-      expectedTotal,
-    });
-
-    console.log("API error:", error.response?.data);
-
     const status = error.response?.status;
     const message =
       error.response?.data?.message || "Unable to place your order.";

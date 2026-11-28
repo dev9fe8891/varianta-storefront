@@ -16,3 +16,4 @@ export { default as CartSummary } from "./CartSummary";
 export { default as CartChangesNotice } from "./CartChangesNotice";
 export { default as ShippingForm } from "./ShippingForm";
 export { default as CheckoutLink } from "./CheckoutLink";
+export { default as OrdersTable } from "./OrdersTable";
