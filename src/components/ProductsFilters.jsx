@@ -7,7 +7,7 @@ import FormCheckbox from "./FormCheckbox";
 function ProductsFilters() {
   const { categories, params } = useLoaderData();
 
-  const { search, categoryId, maxPrice, inStock } = params;
+  const { search, categoryId, maxPrice, sort, order, inStock } = params;
 
   return (
     <Form>
@@ -30,6 +30,27 @@ function ProductsFilters() {
         label="select price"
         name="maxPrice"
         price={maxPrice}
+      />
+      <FormSelect
+        id="sort"
+        label="sort by"
+        name="sort"
+        options={[
+          { id: "createdAt", name: "Latest" },
+          { id: "basePrice", name: "Price" },
+          { id: "title", name: "Name" },
+        ]}
+        defaultValue={sort}
+      />
+      <FormSelect
+        id="order"
+        label="sort order"
+        name="order"
+        options={[
+          { id: "desc", name: "Descending" },
+          { id: "asc", name: "Ascending" },
+        ]}
+        defaultValue={order}
       />
       <FormCheckbox
         id="in-stock"
