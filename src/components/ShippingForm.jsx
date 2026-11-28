@@ -9,6 +9,7 @@ import api from "../lib/axios";
 
 import { clearCart, removeItem } from "../features/cart/cartSlice";
 import { selectTotal } from "../features/cart/cartSelectors";
+import { logoutUser } from "../features/user/userSlice";
 
 export const action = async ({ request }) => {
   const formData = await request.formData();
@@ -53,6 +54,14 @@ export const action = async ({ request }) => {
     const status = error.response?.status;
     const message =
       error.response?.data?.message || "Unable to place your order.";
+
+    if (status === 401) {
+      store.dispatch(logoutUser());
+
+      toast.error("Your session has expired. Please log in again.");
+
+      return redirect("/login");
+    }
 
     const missingVariantIds = error.response?.data?.details?.missingVariantIds;
 
