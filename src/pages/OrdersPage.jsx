@@ -6,6 +6,7 @@ import { OrdersTable, PaginationWithEllipsis } from "../components";
 import { store } from "../store";
 import { logoutUser } from "../features/user/userSlice";
 import { ordersQuery } from "../queries/orders";
+import { clearCart } from "../features/cart/cartSlice";
 
 export const loader =
   (queryClient) =>

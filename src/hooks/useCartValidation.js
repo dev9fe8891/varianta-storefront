@@ -79,9 +79,23 @@ function useCartValidation(cartItems, cartVariants) {
       }
     }
 
-    setValidationResult({
-      variants: cartVariants,
-      changes,
+    setValidationResult((previousResult) => {
+      // Preserve unavailable items that were already removed from the cart.
+      const previousUnavailableChanges = Object.fromEntries(
+        Object.entries(previousResult.changes).filter(
+          ([variantId, itemChanges]) =>
+            (itemChanges.unavailable || itemChanges.outOfStock) &&
+            !cartItemsRef.current.some((item) => item.variantId === variantId),
+        ),
+      );
+
+      return {
+        variants: cartVariants,
+        changes: {
+          ...previousUnavailableChanges,
+          ...changes,
+        },
+      };
     });
   }, [cartVariants, dispatch]);
 

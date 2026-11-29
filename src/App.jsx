@@ -64,7 +64,7 @@ const router = createBrowserRouter([
         element: <SingleProductPage />,
         loader: SingleProductPageLoader(queryClient),
       },
-      { path: "cart", element: <CartPage />, loader: cartLoader },
+      { path: "cart", element: <CartPage />, loader: cartLoader(queryClient) },
       {
         element: <ProtectedLayout />,
         children: [
