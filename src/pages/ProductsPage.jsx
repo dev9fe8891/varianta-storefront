@@ -1,28 +1,36 @@
+import { useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+
 import { ProductsContainer, Pagination, ProductsFilters } from "../components";
-import api from "../lib/axios";
 
-export const loader = async ({ request }) => {
-  const params = Object.fromEntries(new URL(request.url).searchParams);
+import { productsQuery, categoriesQuery } from "../queries/products";
 
-  const [productsResponse, categoriesResponse] = await Promise.all([
-    api.get("/products", { params }),
-    api.get("/categories"),
-  ]);
+export const loader =
+  (queryClient) =>
+  async ({ request }) => {
+    const params = Object.fromEntries(new URL(request.url).searchParams);
 
-  return {
-    products: productsResponse.data.data,
-    categories: categoriesResponse.data,
-    pagination: productsResponse.data.pagination,
-    params,
+    await Promise.all([
+      queryClient.ensureQueryData(productsQuery(params)),
+      queryClient.ensureQueryData(categoriesQuery),
+    ]);
+
+    return null;
   };
-};
 
 function ProductsPage() {
+  const [searchParams] = useSearchParams();
+  const params = Object.fromEntries(searchParams);
+
+  const {
+    data: { pagination },
+  } = useQuery(productsQuery(params));
+
   return (
     <>
       <ProductsFilters />
       <ProductsContainer />
-      <Pagination />
+      <Pagination pagination={pagination} />
     </>
   );
 }

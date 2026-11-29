@@ -1,19 +1,9 @@
 import { Hero, LatestProducts } from "../components";
-import api from "../lib/axios";
+import { latestProductsQuery } from "../queries/products";
 
-export const loader = async () => {
-  const response = await api.get("/products", {
-    params: {
-      sort: "createdAt",
-      order: "desc",
-      limit: 6,
-      page: 1,
-    },
-  });
-
-  return {
-    products: response.data.data,
-  };
+export const loader = (queryClient) => async () => {
+  await queryClient.ensureQueryData(latestProductsQuery);
+  return null;
 };
 
 function HomePage() {

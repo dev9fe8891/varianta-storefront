@@ -11,77 +11,89 @@ import { clearCart, removeItem } from "../features/cart/cartSlice";
 import { selectTotal } from "../features/cart/cartSelectors";
 import { logoutUser } from "../features/user/userSlice";
 
-export const action = async ({ request }) => {
-  const formData = await request.formData();
+export const action =
+  (queryClient) =>
+  async ({ request }) => {
+    const formData = await request.formData();
 
-  const recipientName = formData.get("recipientName");
-  const shippingAddress = formData.get("shippingAddress");
+    const recipientName = formData.get("recipientName");
+    const shippingAddress = formData.get("shippingAddress");
 
-  const state = store.getState();
-  const cartItems = state.cart.items;
+    const state = store.getState();
+    const cartItems = state.cart.items;
 
-  const items = cartItems.map((item) => ({
-    variantId: item.variantId,
-    quantity: item.quantity,
-    expectedUnitPrice: item.price,
-  }));
+    const items = cartItems.map((item) => ({
+      variantId: item.variantId,
+      quantity: item.quantity,
+      expectedUnitPrice: item.price,
+    }));
 
-  const expectedTotal = selectTotal(state);
+    const expectedTotal = selectTotal(state);
 
-  try {
-    await api.post("/orders", {
-      recipientName,
-      shippingAddress,
-      items,
-      expectedTotal,
-    });
+    try {
+      await api.post("/orders", {
+        recipientName,
+        shippingAddress,
+        items,
+        expectedTotal,
+      });
 
-    store.dispatch(clearCart());
+      await queryClient.invalidateQueries({
+        queryKey: ["orders", "list"],
+      });
 
-    toast.success("Your order has been placed successfully.");
+      store.dispatch(clearCart());
 
-    return redirect("/orders");
-  } catch (error) {
-    const status = error.response?.status;
-    const message =
-      error.response?.data?.message || "Unable to place your order.";
+      toast.success("Your order has been placed successfully.");
 
-    if (status === 401) {
-      store.dispatch(logoutUser());
+      return redirect("/orders");
+    } catch (error) {
+      const status = error.response?.status;
+      const errorMessage =
+        error.response?.data?.message || "Unable to place your order.";
 
-      toast.error("Your session has expired. Please log in again.");
+      if (status === 401) {
+        store.dispatch(logoutUser());
+        store.dispatch(clearCart());
 
-      return redirect("/login");
-    }
+        queryClient.removeQueries({
+          queryKey: ["orders"],
+        });
 
-    const missingVariantIds = error.response?.data?.details?.missingVariantIds;
+        toast.error("Your session has expired. Please log in again.");
 
-    // Variant no longer exists
-    if (status === 404 && missingVariantIds) {
-      const missingIds = new Set(missingVariantIds);
-      const cartChanges = {};
-
-      for (const item of cartItems) {
-        if (!missingIds.has(item.variantId)) continue;
-
-        cartChanges[item.variantId] = {
-          productTitle: item.title,
-          unavailable: true,
-        };
-
-        store.dispatch(removeItem({ variantId: item.variantId }));
+        return redirect("/login");
       }
 
-      toast.error(message);
+      const missingVariantIds =
+        error.response?.data?.details?.missingVariantIds;
 
-      return { cartChanges };
+      // Variant no longer exists
+      if (status === 404 && missingVariantIds) {
+        const missingIds = new Set(missingVariantIds);
+        const cartChanges = {};
+
+        for (const item of cartItems) {
+          if (!missingIds.has(item.variantId)) continue;
+
+          cartChanges[item.variantId] = {
+            productTitle: item.title,
+            unavailable: true,
+          };
+
+          store.dispatch(removeItem({ variantId: item.variantId }));
+        }
+
+        toast.error(errorMessage);
+
+        return { cartChanges };
+      }
+
+      toast.error(errorMessage);
+
+      return null;
     }
-
-    toast.error(message);
-
-    return null;
-  }
-};
+  };
 
 function ShippingForm() {
   return (

@@ -1,19 +1,30 @@
 import { useState } from "react";
-import { useLoaderData } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { BsFillGridFill, BsList } from "react-icons/bs";
 
 import ProductsGrid from "./ProductsGrid";
 import ProductsList from "./ProductsList";
+import { productsQuery } from "../queries/products";
 
 function ProductsContainer() {
-  const { products, pagination } = useLoaderData();
+  const [searchParams] = useSearchParams();
+  const params = Object.fromEntries(searchParams);
+
+  const { data } = useQuery(productsQuery(params));
+
+  const { data: products, pagination } = data;
 
   const [viewMode, setViewMode] = useState("grid");
 
   const getViewButtonClassName = (mode) => (mode === viewMode ? "border" : "");
 
   const productsView =
-    viewMode === "grid" ? <ProductsGrid /> : <ProductsList />;
+    viewMode === "grid" ? (
+      <ProductsGrid products={products} />
+    ) : (
+      <ProductsList products={products} />
+    );
 
   return (
     <>

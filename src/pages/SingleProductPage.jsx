@@ -1,50 +1,28 @@
-import { Link, useLoaderData } from "react-router-dom";
-import api from "../lib/axios";
+import { Link, useParams } from "react-router-dom";
 import { findVariant, formatPrice, generateQuantityOptions } from "../utils";
 import { useEffect, useState } from "react";
 import { ProductOptions } from "../components";
 import { addItem } from "../features/cart/cartSlice";
 import { useDispatch, useSelector } from "react-redux";
 import { selectCartItemByVariantId } from "../features/cart/cartSelectors";
+import { singleProductQuery } from "../queries/products";
+import { useQuery } from "@tanstack/react-query";
 
-export const loader = async ({ params }) => {
-  const productId = params.id;
+export const loader =
+  (queryClient) =>
+  async ({ params }) => {
+    await queryClient.ensureQueryData(singleProductQuery(params.id));
 
-  const [productResponse, optionsResponse, variantsResponse] =
-    await Promise.all([
-      api.get(`products/${productId}`),
-      api.get(`products/${productId}/options`),
-      api.get(`products/${productId}/variants`),
-    ]);
-
-  const product = productResponse.data;
-  const options = optionsResponse.data;
-  const variants = variantsResponse.data;
-
-  const productOptions = await Promise.all(
-    options.map(async (option) => {
-      const response = await api.get(
-        `products/${productId}/options/${option.id}/values`,
-      );
-
-      return {
-        id: option.id,
-        name: option.name,
-        position: option.position,
-        values: response.data.map((value) => ({
-          id: value.id,
-          name: value.name,
-          position: value.position,
-        })),
-      };
-    }),
-  );
-
-  return { product, productOptions, variants };
-};
+    return null;
+  };
 
 function SingleProductPage() {
-  const { product, productOptions, variants } = useLoaderData();
+  const { id } = useParams();
+
+  const {
+    data: { product, productOptions, variants },
+  } = useQuery(singleProductQuery(id));
+
   const { image, title, description } = product;
 
   const [selectedOptions, setSelectedOptions] = useState({});

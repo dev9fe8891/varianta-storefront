@@ -1,5 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+
 import { logoutUser } from "../features/user/userSlice";
 import { clearCart } from "../features/cart/cartSlice";
 import api from "../lib/axios";
@@ -8,6 +10,7 @@ import { toast } from "react-toastify";
 function Header() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const queryClient = useQueryClient();
 
   const user = useSelector((state) => state.user.currentUser);
   const authStatus = useSelector((state) => state.user.authStatus);
@@ -18,6 +21,10 @@ function Header() {
 
       dispatch(logoutUser());
       dispatch(clearCart());
+
+      queryClient.removeQueries({
+        queryKey: ["orders"],
+      });
 
       toast.success("You have been logged out successfully.");
 

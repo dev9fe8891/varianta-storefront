@@ -1,9 +1,7 @@
-import { useLoaderData } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { formatPrice } from "../utils";
 
-function ProductsGrid() {
-  const { products } = useLoaderData();
+function ProductsGrid({ products }) {
   return (
     <div className="grid md:grid-cols-2 lg:grid-cols-3">
       {products.map((product) => {

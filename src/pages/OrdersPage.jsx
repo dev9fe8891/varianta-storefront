@@ -1,43 +1,50 @@
-import { redirect, useLoaderData } from "react-router-dom";
+import { redirect, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 
 import { OrdersTable, PaginationWithEllipsis } from "../components";
 import { store } from "../store";
 import { logoutUser } from "../features/user/userSlice";
-import api from "../lib/axios";
+import { ordersQuery } from "../queries/orders";
 
-export const loader = async ({ request }) => {
-  const params = Object.fromEntries(new URL(request.url).searchParams);
+export const loader =
+  (queryClient) =>
+  async ({ request }) => {
+    const params = Object.fromEntries(new URL(request.url).searchParams);
 
-  try {
-    const response = await api.get("/orders", { params });
+    try {
+      await queryClient.ensureQueryData(ordersQuery(params));
+      return null;
+    } catch (error) {
+      const status = error.response?.status;
+      const errorMessage =
+        error.response?.data?.message || "Unable to load your orders.";
 
-    return {
-      orders: response.data.data,
-      pagination: response.data.pagination,
-      params,
-    };
-  } catch (error) {
-    const status = error.response?.status;
-    const message =
-      error.response?.data?.message || "Unable to load your orders.";
+      if (status === 401) {
+        store.dispatch(logoutUser());
+        store.dispatch(clearCart());
 
-    if (status === 401) {
-      store.dispatch(logoutUser());
+        queryClient.removeQueries({
+          queryKey: ["orders"],
+        });
 
-      toast.error("Your session has expired. Please log in again.");
+        toast.error("Your session has expired. Please log in again.");
 
-      return redirect("/login");
+        return redirect("/login");
+      }
+
+      toast.error(errorMessage);
+      throw error;
     }
-
-    toast.error(message);
-
-    throw error;
-  }
-};
+  };
 
 function OrdersPage() {
-  const { orders, pagination } = useLoaderData();
+  const [searchParams] = useSearchParams();
+  const params = Object.fromEntries(searchParams);
+
+  const { data: ordersResponse } = useQuery(ordersQuery(params));
+
+  const { data: orders, pagination } = ordersResponse;
 
   return (
     <>
@@ -52,7 +59,7 @@ function OrdersPage() {
         <OrdersTable orders={orders} />
       )}
 
-      <PaginationWithEllipsis />
+      <PaginationWithEllipsis pagination={pagination} />
     </>
   );
 }

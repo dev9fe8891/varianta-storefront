@@ -1,5 +1,6 @@
-import { useActionData, useLoaderData, useNavigation } from "react-router-dom";
+import { useActionData, useNavigation } from "react-router-dom";
 import { useSelector } from "react-redux";
+import { useQuery } from "@tanstack/react-query";
 
 import {
   selectCartItems,
@@ -14,15 +15,16 @@ import {
 } from "../components";
 
 import useCartValidation from "../hooks/useCartValidation";
+import { cartVariantsQuery } from "../queries/cart";
 
 function CheckoutPage() {
-  const { cartVariants } = useLoaderData();
-
   const actionData = useActionData();
   const navigation = useNavigation();
 
   const totalItems = useSelector(selectTotalItems);
   const cartItems = useSelector(selectCartItems);
+
+  const { data: cartVariants = [] } = useQuery(cartVariantsQuery(cartItems));
 
   const { cartChanges, isCartValidated } = useCartValidation(
     cartItems,

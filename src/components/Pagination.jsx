@@ -1,7 +1,6 @@
-import { useLoaderData, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
-function Pagination() {
-  const { pagination } = useLoaderData();
+function Pagination({ pagination }) {
   const { page, pageCount } = pagination;
 
   const pages = Array.from({ length: pageCount }, (_, i) => i + 1);

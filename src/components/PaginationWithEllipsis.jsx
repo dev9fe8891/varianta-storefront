@@ -1,7 +1,6 @@
-import { useLoaderData, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
-function PaginationWithEllipsis() {
-  const { pagination } = useLoaderData();
+function PaginationWithEllipsis({ pagination }) {
   const { page, pageCount } = pagination;
 
   const { pathname, search } = useLocation();
@@ -27,10 +26,8 @@ function PaginationWithEllipsis() {
   const renderPageButtons = () => {
     const pageButtons = [];
 
-    // First page
     pageButtons.push(addPageButton(1));
 
-    // Left ellipsis
     if (page > 2) {
       pageButtons.push(
         <span key="dots-left" aria-hidden="true">
@@ -39,12 +36,10 @@ function PaginationWithEllipsis() {
       );
     }
 
-    // Current page
     if (page !== 1 && page !== pageCount) {
       pageButtons.push(addPageButton(page));
     }
 
-    // Right ellipsis
     if (page < pageCount - 1) {
       pageButtons.push(
         <span key="dots-right" aria-hidden="true">
@@ -53,7 +48,6 @@ function PaginationWithEllipsis() {
       );
     }
 
-    // Last page
     pageButtons.push(addPageButton(pageCount));
 
     return pageButtons;

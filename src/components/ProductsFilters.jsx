@@ -1,11 +1,18 @@
+import { Form, Link, useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+
 import FormInput from "./FormInput";
-import { Form, Link, useLoaderData } from "react-router-dom";
 import FormSelect from "./FormSelect";
 import PriceRange from "./PriceRange";
 import FormCheckbox from "./FormCheckbox";
 
+import { categoriesQuery } from "../queries/products";
+
 function ProductsFilters() {
-  const { categories, params } = useLoaderData();
+  const [searchParams] = useSearchParams();
+  const params = Object.fromEntries(searchParams);
+
+  const { data: categories } = useQuery(categoriesQuery);
 
   const { search, categoryId, maxPrice, sort, order, inStock } = params;
 
@@ -18,6 +25,7 @@ function ProductsFilters() {
         name="search"
         defaultValue={search}
       />
+
       <FormSelect
         id="category"
         label="select category"
@@ -25,12 +33,14 @@ function ProductsFilters() {
         options={[{ id: "", name: "All Categories" }, ...categories]}
         defaultValue={categoryId}
       />
+
       <PriceRange
         id="price"
         label="select price"
         name="maxPrice"
         price={maxPrice}
       />
+
       <FormSelect
         id="sort"
         label="sort by"
@@ -42,6 +52,7 @@ function ProductsFilters() {
         ]}
         defaultValue={sort}
       />
+
       <FormSelect
         id="order"
         label="sort order"
@@ -52,13 +63,15 @@ function ProductsFilters() {
         ]}
         defaultValue={order}
       />
+
       <FormCheckbox
         id="in-stock"
         label="in stock"
         // TODO: Implement in-stock filtering in the API and enable the name prop.
         // name="inStock"
-        defaultChecked={inStock}
+        defaultChecked={inStock === "true"}
       />
+
       <button type="submit">search</button>
       <Link to="/products">reset</Link>
     </Form>

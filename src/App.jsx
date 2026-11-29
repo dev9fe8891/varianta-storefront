@@ -28,6 +28,18 @@ import GuestLayout from "./layouts/GuestLayout";
 import { cartLoader } from "./loaders/cartLoader";
 import { action as CheckoutPageAction } from "./components/ShippingForm";
 import { loader as OrdersPageLoader } from "./pages/OrdersPage";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 5 * 60 * 1000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 const router = createBrowserRouter([
   {
@@ -39,18 +51,18 @@ const router = createBrowserRouter([
         index: true,
         element: <HomePage />,
         errorElement: <ErrorElement />,
-        loader: HomePageLoader,
+        loader: HomePageLoader(queryClient),
       },
       { path: "about", element: <AboutPage /> },
       {
         path: "products",
         element: <ProductsPage />,
-        loader: ProductsPageLoader,
+        loader: ProductsPageLoader(queryClient),
       },
       {
         path: "products/:id",
         element: <SingleProductPage />,
-        loader: SingleProductPageLoader,
+        loader: SingleProductPageLoader(queryClient),
       },
       { path: "cart", element: <CartPage />, loader: cartLoader },
       {
@@ -59,10 +71,14 @@ const router = createBrowserRouter([
           {
             path: "checkout",
             element: <CheckoutPage />,
-            loader: cartLoader,
-            action: CheckoutPageAction,
+            loader: cartLoader(queryClient),
+            action: CheckoutPageAction(queryClient),
           },
-          { path: "orders", element: <OrdersPage />, loader: OrdersPageLoader },
+          {
+            path: "orders",
+            element: <OrdersPage />,
+            loader: OrdersPageLoader(queryClient),
+          },
         ],
       },
     ],
@@ -92,7 +108,12 @@ function App() {
     dispatch(checkAuth());
   }, [dispatch]);
 
-  return <RouterProvider router={router} />;
+  return (
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+      <ReactQueryDevtools initialIsOpen={false} />
+    </QueryClientProvider>
+  );
 }
 
 export default App;
